@@ -651,6 +651,12 @@ const dz=async(u,again)=>{for(;;){const n=Date.now();while(dzT.length&&n-dzT[0]>
 async function findBpm(d,it){it.asked=true;try{const q=clean(it.title),f=(await dz('search?limit=1&q='+encodeURIComponent(q))).data?.[0],n=t=>t.toLowerCase().normalize('NFD').replace(/[^a-z0-9 ]/g,'');
   if(!f||!n(it.title).includes(n(clean(f.title)).trim())||!n(it.title+' '+(it.by||'')).includes(n(f.artist.name)))return;const b=(await dz('track/'+f.id)).bpm;if(b){it.bpm=b;save();if(d.item===it&&!d.bpm){d.bpm=b;d.paint()}}}catch{}}
 const clean=t=>t.replace(/[(\[].*?[)\]]/g,' ').replace(/\b(official|officiel|music|video|clip|audio|lyrics?|paroles|remaster(ed)?|hd|4k|topic|feat\.?|ft\.?)\b/gi,' ').replace(/[-_|]+/g,' ').replace(/\s+/g,' ').trim();
+/* playlists dont le titre parle vraiment du style : "house party" n'est pas de la house */
+const SQ={'House':'house music','Dance':'dance hits','Pop':'pop hits','Rock':'rock classics','Soul':'soul classics','Funk':'funk classics','Slow':'slow romantique','Trance':'trance classics','Techno':'techno club','Électro':'electro club','Nouvel An':'nouvel an','Tubes à chanter':'karaoké français'};
+const nz=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+async function stylePl(st){const q=SQ[st]||st,key=nz(st==='Tubes à chanter'?'karaoke':st).split(' ').filter(w=>w.length>1&&w!=='and'),get=async x=>(await dz('search/playlist?limit=40&q='+encodeURIComponent(x))).data||[];
+  const ok=l=>l.filter(p=>{const t=nz(p.title);return key.every(w=>t.includes(w))&&!/house party|workout|sport|running|sleep|kids|enfant/.test(t)&&(p.nb_tracks??50)>=15});
+  let l=ok(await get(q));if(l.length<3&&q!==st)l=l.concat(ok(await get(st)));return l.length?l:(await get(q)).slice(0,6)}
 const gap=(b,t)=>Math.min(...[.5,1,2].map(k=>Math.abs(b*k/t-1)));
 const mixL=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const dzOpts=()=>{$('#dzg').innerHTML=(S.dz||[]).map(x=>`<option value="pl:${+x.id}">${esc(x.t)}</option>`).join('');$('#dzg').hidden=!S.dz?.length};dzOpts();
@@ -678,7 +684,7 @@ $('#sug').onsubmit=async e=>{e.preventDefault();const run=++sugN,m=$('#smsg'),st
   m.textContent='Je cherche des morceaux';
   try{
     if(st.startsWith('pl:'))l=(await dz(`playlist/${+st.slice(3)}/tracks?limit=300`)).data||[];
-    else if(st){const ps=((await dz('search/playlist?limit=15&q='+encodeURIComponent(st+' party'))).data||[]),got=await Promise.all(mixL(ps).slice(0,6).map(p=>dz(`playlist/${+p.id}/tracks?limit=100`).catch(()=>({}))));l=got.flatMap(g=>g.data||[])}
+    else if(st){const ps=await stylePl(st),got=await Promise.all(mixL(ps).slice(0,6).map(p=>dz(`playlist/${+p.id}/tracks?limit=100`).catch(()=>({}))));l=got.flatMap(g=>g.data||[])}
     else{const f=(await dz('search?limit=1&q='+encodeURIComponent(clean(d.item.title)))).data?.[0];if(!f){m.textContent='Deezer ne reconnaît pas ce titre : choisis plutôt un style';return}
       skip=f.id;if(!bpm)bpm=(await dz('track/'+f.id)).bpm||0;const a=+f.artist.id,[ra,re]=await Promise.all([dz(`artist/${a}/radio?limit=40`).catch(()=>({})),dz(`artist/${a}/related?limit=10`).catch(()=>({}))]),tops=await Promise.all((re.data||[]).map(x=>dz(`artist/${+x.id}/top?limit=10`).catch(()=>({}))));l=[...(ra.data||[]),...tops.flatMap(t=>t.data||[])]}
     if(run!==sugN)return;const seen=new Set([skip]);pool=mixL(l.filter(x=>x.preview&&!seen.has(x.id)&&seen.add(x.id)));poolBpm=bpm;
