@@ -24,6 +24,7 @@ input[type=text]:focus,select:focus{border-color:var(--on)}
 select{appearance:none;padding-right:30px;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(-45deg,transparent 50%,currentColor 50%);background-size:6px 6px;background-position:right 18px center,right 12px center;background-repeat:no-repeat}
 option,optgroup{background:var(--up);color:var(--ink)}
 :focus-visible{outline:3px solid var(--on);outline-offset:2px}
+.help{color:inherit;font-weight:600;text-underline-offset:4px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 small{color:var(--dim);font-size:13px}
 [hidden]{display:none!important}
@@ -176,6 +177,7 @@ form button{flex:none}
 <header>
   <svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" stroke-width="6" fill="none" stroke="currentColor"/><circle cx="34.5" cy="30" r="18.5" stroke-width="4.6" fill="none" stroke="currentColor"/><circle cx="37" cy="28" r="10.5" stroke-width="3.4" fill="none" stroke="currentColor"/><circle cx="39" cy="26.4" r="4" fill="currentColor"/></svg><h1>tunnel</h1>
   <span id="midi"><small>Platine : non détectée</small></span>
+  <a class="help" href="aide.html" target="_blank" rel="noopener">Comment ça marche</a>
   <button id="learn">Associer la platine</button>
   <select id="sink" aria-label="Sortie casque"><option value="">Casque : à choisir</option></select>
   <button id="findsink">Trouver mon casque</button>
@@ -239,7 +241,7 @@ form button{flex:none}
 <canvas id="tun" hidden></canvas>
 <div id="start">
   <canvas id="mouth" aria-hidden="true"></canvas>
-  <div class="ui"><h1>tunnel</h1><div><button id="power">Allumer</button><details><summary>Avant d'allumer</summary><ol>
+  <div class="ui"><h1>tunnel</h1><div><button id="power">Allumer</button><a class="help" href="aide.html" target="_blank" rel="noopener">Comment ça marche</a><details><summary>Avant d'allumer</summary><ol>
     <li>Sortie son du Mac : la sono. YouTube sort toujours là.</li>
     <li>Branche la platine, puis accepte l'accès MIDI.</li>
     <li>Connecte-toi à YouTube dans ce Chrome pour Premium.</li>
@@ -254,7 +256,7 @@ const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v));
 const fmt=s=>{s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 let S={queue:[],marks:{},midi:{},fade:'12'};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem('minuit')||'{}'))}catch{}
-const save=()=>{try{localStorage.setItem('minuit',JSON.stringify({queue:queue.filter(i=>i.type==='yt'),marks:S.marks,midi:S.midi,yk:S.yk,smart:S.smart,lock:S.lock,fxon:S.fxon,preset:S.preset,dz:S.dz,fade:$('#fade').value,fx:$('#fx').value,kfx:S.kfx}))}catch{}};
+const save=()=>{try{localStorage.setItem('minuit',JSON.stringify({queue:queue.filter(i=>i.type==='yt'),marks:S.marks,midi:S.midi,yk:S.yk,maps:S.maps,smart:S.smart,lock:S.lock,fxon:S.fxon,preset:S.preset,dz:S.dz,fade:$('#fade').value,fx:$('#fx').value,kfx:S.kfx}))}catch{}};
 let queue=S.queue.map(i=>({...i,done:false})), ctx, master, cueBus, cueEl, sinkId='', uid=Date.now();
 $('#fade').value=S.fade; $('#fade').onchange=save; $('#fx').value=S.fx||'';
 
@@ -830,8 +832,8 @@ $('#sink').onchange=async e=>{const id=e.target.value;stopPrev();$('#ask').hidde
 /* Hercules DJControl Inpulse 200 : numéros MIDI documentés par le projet libre Mixxx */
 const HERC={'c0:0':'xf','n0:3':'assist'};
 D.forEach((d,i)=>{const n=i+1,k=d.k,p=n+5,add=(t,o)=>{for(const x in o)HERC[t+':'+x]=o[x]+k};
-  add('c'+n,{0:'vol',1:'fil',2:'low',4:'hi',5:'gain',8:'tempo',9:'jog',10:'jog'});add('n'+n,{3:'vin',5:'sync',6:'cue',7:'play',8:'touch',9:'lin',10:'lout',12:'pfl',13:'load'});
-  for(let h=0;h<4;h++){HERC[`n${p}:${h}`]='hot'+k+h;HERC[`n${p}:${h+8}`]='del'+k+h;HERC[`n${p}:${h+16}`]='lp'+k+h;HERC[`n${p}:${h+32}`]='fx'+h;HERC[`n${p}:${h+40}`]='kf'+k+h;reg('kf'+k+h,`Potard Filtre en ${['filtre','écho','écho out','réverb'][h]}, platine ${k}`,'btn',()=>{const m=['fil','echo','out','rev'][h];d.setKfx(m);d.flash('Potard Filtre : '+KFX[m])});HERC[`n${p}:${h+48}`]='sfx'+(h+i*4);reg('del'+k+h,`Effacer le repère ${h+1}, platine ${k}`,'btn',()=>d.delHot(h));reg('lp'+k+h,`Boucle ${[1,2,4,8][h]} temps, platine ${k}`,'btn',()=>d.toggleLoop([1,2,4,8][h]))}
+  add('c'+n,{0:'vol',1:'fil',2:'low',4:'hi',5:'gain',9:'jog',10:'jog'});add('n'+n,{3:'vin',5:'sync',6:'cue',7:'play',8:'touch',9:'lin',10:'lout',12:'pfl',13:'load'});
+  HERC[`c${n}:8`]='-tempo'+k;for(let h=0;h<4;h++){HERC[`n${p}:${h}`]='hot'+k+h;HERC[`n${p}:${h+8}`]='del'+k+h;HERC[`n${p}:${h+16}`]='lp'+k+h;HERC[`n${p}:${h+32}`]='fx'+h;HERC[`n${p}:${h+40}`]='kf'+k+h;reg('kf'+k+h,`Potard Filtre en ${['filtre','écho','écho out','réverb'][h]}, platine ${k}`,'btn',()=>{const m=['fil','echo','out','rev'][h];d.setKfx(m);d.flash('Potard Filtre : '+KFX[m])});HERC[`n${p}:${h+48}`]='sfx'+(h+i*4);reg('del'+k+h,`Effacer le repère ${h+1}, platine ${k}`,'btn',()=>d.delHot(h));reg('lp'+k+h,`Boucle ${[1,2,4,8][h]} temps, platine ${k}`,'btn',()=>d.toggleLoop([1,2,4,8][h]))}
   reg('cue'+k,'Cue '+k,'btn',()=>{if(!d.ready)return;d.pause();d.seek(d.m.in||0)});
   reg('load'+k,'Charger le morceau choisi, platine '+k,'btn',async()=>{const li=focusLi();if(li&&focus.l==='res'){if(onAir(d))return;const it=await addFromDeezer(li.querySelector('[data-y]'));if(it&&putOn(d,it)){drawQ();scrollTo({top:0,behavior:'smooth'})}return}
     const i=li?queue[+li.dataset.i]:nextItem();if(li&&i){if(putOn(d,i)){focus.n++;drawQ();scrollTo({top:0,behavior:'smooth'})}return}if(!i)return d.flash('Rien à charger dans la file');if(putOn(d,i))drawQ()});
@@ -849,24 +851,25 @@ const focus={l:'queue',n:-1};
 const focusLi=()=>{const l=[...$('#'+focus.l).querySelectorAll('li[draggable]')];if(focus.n<0||!l.length)return null;focus.n=clamp(focus.n,0,l.length-1);return l[focus.n]};
 function hl(go){document.querySelectorAll('li.foc').forEach(e=>e.classList.remove('foc'));const e=focusLi();if(e){e.classList.add('foc');if(go)e.scrollIntoView({block:'center'})}}
 new MutationObserver(()=>hl()).observe($('#queue'),{childList:true});new MutationObserver(()=>hl()).observe($('#res'),{childList:true});
-reg('nav','Parcourir la liste','jog',v=>{focus.n=Math.max(0,focus.n+v);hl(true)});reg('nav5','Parcourir la liste vite','jog',v=>{focus.n=Math.max(0,focus.n+v*5);hl(true)});
+reg('nav','Parcourir la liste','jog',v=>{focus.n=Math.max(0,focus.n+v);hl(true)});reg('nx','Morceau suivant dans la liste','btn',()=>CT.nav.run(1));reg('pv','Morceau précédent dans la liste','btn',()=>CT.nav.run(-1));reg('nav5','Parcourir la liste vite','jog',v=>{focus.n=Math.max(0,focus.n+v*5);hl(true)});
 reg('list','Passer de la file aux résultats Deezer','btn',()=>{focus.l=focus.l==='queue'&&$('#res').querySelector('li')?'res':'queue';focus.n=0;hl(true)});
 reg('lst','Écouter l\'extrait choisi','btn',()=>{const b=focus.l==='res'&&focusLi()?.querySelector('[data-p]');if(b)b.click()});
 Object.assign(HERC,{'c0:1':'nav','c3:1':'nav5','n0:0':'list','n3:0':'lst'});
-let herc=null,ledS={};
-const leds=()=>{if(!herc)return;const on=(a,n,v)=>{const k=a+':'+n;v=v?127:0;if(ledS[k]!==v){ledS[k]=v;try{herc.send([a,n,v])}catch{}}};
+let herc=null,ledS={},MAP={},OUT=null;
+const leds=()=>{if(!herc)return;if(MAP!==HERC){if(OUT)D.forEach(d=>{const put=(k,v)=>{const o=OUT[k+d.k];if(!o)return;const x=v?o[2]:0,q=k+d.k;if(ledS[q]!==x){ledS[q]=x;try{herc.send([o[0],o[1],x])}catch{}}};put('play',d.playing);put('pfl',d.cue);put('lock',S.lock);for(let h=0;h<4;h++)put('hot'+h,d.item&&d.m.hot[h]!=null)});return}const on=(a,n,v)=>{const k=a+':'+n;v=v?127:0;if(ledS[k]!==v){ledS[k]=v;try{herc.send([a,n,v])}catch{}}};
   D.forEach((d,i)=>{const a=0x91+i;on(a,7,d.playing);on(a,12,d.cue||(prevUrl&&prevUrl===d.exUrl));on(a,9,d.li!=null);on(a,10,d.loop);on(a,3,d.vinyl);for(let h=0;h<4;h++)on(0x96+i,h,d.item&&d.m.hot[h]!=null)});on(0x90,3,auto)};
 let lkey='';let sel=null,guide=[],heard=[],lt;
 const ESS=['xf','volA','volB','gainA','gainB','playA','playB','jogA','touchA','jogB','touchB','lowA','lowB','midA','midB','hiA','hiB','filA','filB','tempoA','tempoB','pflA','pflB','syncA','syncB','hotA0','hotA1','hotA2','hotA3','hotB0','hotB1','hotB2','hotB3','linA','loutA','linB','loutB','loopA','loopB'];
-function select(id){sel=id;heard=[];lkey='';$('#lfn').hidden=true;$('#lskip').hidden=!id;document.querySelectorAll('.sel').forEach(e=>e.classList.remove('sel'));if(id)$(`[data-m=${id}]`)?.classList.add('sel');$('#learntxt').textContent=id?'Actionne maintenant '+CT[id].label+'. Si ta platine ne l\'a pas : Passer.':(herc?'Touche un bouton de la platine pour voir ce qu\'il fait et le changer.':'C\'est fini. Clique une commande à l\'écran pour la refaire, ou termine.')}
-function learn(on){learning=on;document.body.classList.toggle('learn',on);$('#learnbar').hidden=!on;clearTimeout(lt);if(on){guide=herc?[]:ESS.filter(i=>!Object.values(S.midi).includes(i));select(guide.shift()||null)}else select(null)}
+function select(id){sel=id;heard=[];lkey='';$('#lfn').hidden=true;$('#lskip').hidden=!id;document.querySelectorAll('.sel').forEach(e=>e.classList.remove('sel'));if(id)$(`[data-m=${id}]`)?.classList.add('sel');$('#learntxt').textContent=id?'Actionne maintenant '+CT[id].label+'. Si ta platine ne l\'a pas : Passer.':(herc||Object.keys(S.midi).length?'Touche un bouton de la platine pour voir ce qu\'il fait et le changer.':'C\'est fini. Clique une commande à l\'écran pour la refaire, ou termine.')}
+function learn(on){learning=on;document.body.classList.toggle('learn',on);$('#learnbar').hidden=!on;clearTimeout(lt);if(on){guide=herc||Object.keys(S.midi).length?[]:ESS.filter(i=>!Object.values(S.midi).includes(i));select(guide.shift()||null)}else select(null)}
 $('#lfn').onchange=e=>{if(!lkey)return;S.midi[lkey]=e.target.value||'none';save();$('#learntxt').textContent='Enregistré. Touche un autre bouton, ou termine.'};
-$('#learn').onclick=()=>learn(!learning);$('#lend').onclick=()=>learn(false);$('#lskip').onclick=()=>{clearTimeout(lt);select(guide.shift()||null)};$('#lreset').onclick=()=>{S.midi={};save();learn(true)};
+$('#learn').onclick=()=>learn(!learning);$('#lend').onclick=()=>learn(false);$('#lskip').onclick=()=>{clearTimeout(lt);select(guide.shift()||null)};$('#lreset').onclick=()=>{for(const k in S.midi)delete S.midi[k];save();learn(true)};
 addEventListener('click',e=>{if(!learning)return;const c=e.target.closest('[data-m]');if(c){e.preventDefault();e.stopPropagation();clearTimeout(lt);select(c.dataset.m)}},true);
+const JE={};        // codage de chaque molette : centré sur 64, ou 1 / 127
 function onMidi(d){
   let[s,n,v]=d;const ty=s>>4;if(![8,9,11,14].includes(ty))return;
   const note=ty<10,key=(note?'n':ty===11?'c':'p')+(s&15)+(ty===14?'':':'+n),val=ty===14?(n|v<<7)/16383:v/127,down=ty===9&&v>0||ty===11&&v>0;
-  if(learning&&!sel){if(ty===9&&!v||ty===8)return;const ok=c=>note?c.kind==='btn'||c.kind==='touch':c.kind==='abs'||c.kind==='jog',cur=S.midi[key]||(herc&&HERC[key])||'';if(lkey===key)return;lkey=key;
+  if(learning&&!sel){if(ty===9&&!v||ty===8)return;const ok=c=>note?c.kind==='btn'||c.kind==='touch':c.kind==='abs'||c.kind==='jog',cur=(S.midi[key]||MAP[key]||'').replace(/^-/,'');if(lkey===key)return;lkey=key;
     const f=$('#lfn');f.innerHTML='<option value="">Aucune fonction</option>'+Object.entries(CT).filter(([,c])=>ok(c)).map(([i,c])=>[i,c.label.replace(/^(le |la |les |l')/,'')]).sort((a,b)=>a[1].localeCompare(b[1],'fr')).map(([i,l])=>`<option value="${i}">${esc(l[0].toUpperCase()+l.slice(1))}</option>`).join('');f.value=cur==='none'?'':cur;f.hidden=false;
     $('#learntxt').textContent=(cur&&cur!=='none'?'Ce bouton fait ceci.':'Ce bouton est libre.')+' Choisis sa fonction dans la liste, ou touche un autre bouton.';return}
   if(learning){const k=CT[sel].kind;
@@ -874,12 +877,26 @@ function onMidi(d){
     if(k==='jog'&&S.midi[key]?.startsWith('touch'))return;
     heard.push([key,n]);if(heard.length>1)return;
     const id=sel;lt=setTimeout(()=>{const best=heard.sort((a,b)=>a[1]-b[1])[0][0];for(const x in S.midi)if(S.midi[x]===id)delete S.midi[x];S.midi[best]=id;save();lt=setTimeout(()=>select(guide.shift()||null),550)},250);return}
-  const id=S.midi[key]||(herc&&HERC[key]);if(!id||!CT[id])return;const c=CT[id];
-  if(c.kind==='abs')c.run(val);else if(c.kind==='touch')c.run(down);else if(c.kind==='jog')c.run(v<64?v:v-128);else if(down)c.run(1)}
-async function midi(){const s=$('#midi');if(!navigator.requestMIDIAccess){s.innerHTML='<small>Platine : utilise Chrome</small>';return}
-  try{const m=await navigator.requestMIDIAccess(),up=()=>{const o=[...m.outputs.values()].find(i=>i.state==='connected'&&/inpulse\s*200/i.test(i.name));const l=[...m.inputs.values()].filter(i=>i.state==='connected');l.forEach(i=>i.onmidimessage=e=>onMidi(e.data));
-    const had=herc;herc=o||null;if(herc&&!had){if(S.preset!=='i200'){S.midi={};S.preset='i200';save()}ledS={};D.forEach(d=>d.jt0=.00726);if(learning)learn(false);$('#learn').textContent='Modifier un bouton';try{herc.send([0xB0,0x7F,0x7F])}catch{}}
-    s.innerHTML=l.length?'<b>'+esc(l.map(i=>i.name).join(', '))+'</b>'+(herc?' <small>réglée toute seule</small>':''):'<small>Platine : non détectée</small>'};m.onstatechange=up;up()}catch{s.innerHTML='<small>Platine : accès MIDI refusé</small>'}}
+  let id=S.midi[key]||MAP[key];if(!id)return;const neg=id[0]==='-';if(neg)id=id.slice(1);if(!CT[id])return;const c=CT[id];
+  if(c.kind==='abs')c.run(neg?1-val:val);else if(c.kind==='touch')c.run(down);else if(c.kind==='jog'){const q=JE[key]??=v>43&&v<85&&v!==64?64:v===64?0:1;if(q)c.run(q===64?v-64:v<64?v:v-128)}else if(down)c.run(1)}
+/* reconnaissance : l'Inpulse 200 est intégrée, les autres viennent de platines.json */
+const nzn=t=>String(t||'').toLowerCase().replace(/[^a-z0-9]/g,''),I200={n:'Hercules DJControl Inpulse 200',k:['inpulse200'],t:248,m:HERC,o:null};let LIB=null;
+async function library(){if(!LIB)try{LIB=(await(await fetch('platines.json')).json()).map(x=>{const m={};for(const[i,k]of Object.entries(x.m))for(const a of k.split(' '))m[a]=i;return{...x,m}})}catch{LIB=null}return[I200,...(LIB||[])]}
+async function identify(name){const d=nzn(name);if(d.includes('inpulse200'))return{p:I200,sure:true};let best=null,len=0;for(const p of await library())for(const k of p.k)if(d.includes(k)&&k.length>len){best=p;len=k.length;best.key=k}
+  if(!best)return null;const rest=d.replace(best.key,'').replace(/hercules|pioneer(dj)?|numark|denon(dj)?|reloop|roland|behringer|stanton|vestax|native|instruments|alphatheta|gemini|korg|usb|midi|controller|port|mk\d/g,'');return{p:best,sure:!rest}}
+async function midi(){const s=$('#midi');if(!navigator.requestMIDIAccess){s.innerHTML='<small>Platine : utilise Chrome sur ordinateur</small>';return}
+  let cur='',job=0;const chip=(n,t)=>s.innerHTML='<b>'+esc(n)+'</b> <small>'+esc(t)+'</small>';
+  try{const m=await navigator.requestMIDIAccess(),up=async()=>{
+      const l=[...m.inputs.values()].filter(i=>i.state==='connected'&&!/through|iac|network|réseau/i.test(i.name));l.forEach(i=>i.onmidimessage=e=>onMidi(e.data));
+      if(!l.length){cur='';herc=null;MAP={};s.innerHTML='<small>Platine : non détectée</small>';$('#learn').textContent='Associer la platine';return}
+      const sig=l.map(i=>i.name).join('|');if(sig===cur)return;cur=sig;const my=++job;chip(l[0].name,'je la reconnais');
+      let f=null,dev=l[0];for(const i of l){const q=await identify(i.name);if(q&&(!f||q.sure&&!f.sure)){f=q;dev=i}}if(my!==job)return;
+      const out=[...m.outputs.values()].find(o=>o.state==='connected'&&o.name===dev.name)||[...m.outputs.values()].find(o=>o.state==='connected'&&f&&f.p.k.some(k=>nzn(o.name).includes(k)));
+      S.maps??={};const key=nzn(dev.name);if(!S.maps[key])S.maps[key]=S.preset==='i200'&&f?.p===I200||!S.preset&&!f?S.midi:{};S.midi=S.maps[key];S.preset='multi';save();ledS={};
+      if(f){MAP=f.p.m;OUT=f.p.o;herc=out||{send(){}};const jt=f.p.t?1.8/f.p.t:.012;D.forEach(d=>d.jt0=clamp(jt,.0004,.03));if(learning)learn(false);
+        $('#learn').textContent='Modifier un bouton';chip(dev.name,f.sure?'réglée toute seule':'réglée d\'après un modèle proche, vérifie les boutons');if(f.p===I200)try{herc.send([0xB0,0x7F,0x7F])}catch{}}
+      else{MAP={};OUT=null;herc=null;const n=Object.keys(S.midi).length;$('#learn').textContent=n?'Modifier un bouton':'Associer la platine';chip(dev.name,n?'tes réglages sont rappelés':'pas encore connue');if(!n&&!learning)learn(true)}};
+    m.onstatechange=()=>{clearTimeout(midi.t);midi.t=setTimeout(up,250)};up()}catch{s.innerHTML='<small>Platine : accès MIDI refusé</small>'}}
 
 /* ---------- minuit ---------- */
 let armed=new Date().getMonth()===11&&new Date().getDate()===31,nyeLock=false,happy=0,realT=nextMid(),target=realT,rep=false;

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>tunnel, comment ça marche</title>
+<meta name="description" content="Apprendre à mixer avec Tunnel : premier mix, calage, mix parfait, platines reconnues et dépannage.">
+<link rel="icon" href="logo.svg">
+<style>
+@font-face{font-family:Unbounded;src:url(aide/unbounded.woff2) format("woff2");font-weight:200 900;font-display:swap}
+@font-face{font-family:Figtree;src:url(aide/figtree.woff2) format("woff2");font-weight:300 900;font-display:swap}
+:root{--bg:#1c0a12;--up:#2d1420;--ink:#fff1e8;--dim:#cfaeb1;--line:#54303d;--a:#ff4f2e;--b:#ffb3d9;--on:#ffe45c;--dark:#1c0a12}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;color-scheme:dark}
+h1,h2,h3,.n{font-family:Unbounded,Figtree,sans-serif;font-weight:600;letter-spacing:-.03em;line-height:1.1;margin:0;text-wrap:balance}
+h2{font-size:clamp(28px,4vw,46px);margin-bottom:22px}h3{font-size:19px;letter-spacing:-.01em;margin-bottom:8px}
+p{margin:0 0 14px;max-width:66ch}a{color:inherit;text-underline-offset:4px}
+.w{max-width:1180px;margin:auto;padding:clamp(56px,8vw,104px) 22px}
+.btn,button{display:inline-block;font:600 17px Figtree,sans-serif;color:inherit;background:none;border:1.5px solid currentColor;border-radius:99px;padding:11px 22px;cursor:pointer;text-decoration:none}
+.btn.full,button.on{background:var(--dark);color:var(--ink);border-color:var(--dark)}
+:focus-visible{outline:3px solid var(--on);outline-offset:3px}
+.hero{background:var(--a);color:var(--dark);position:relative;overflow:hidden}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%}
+.hero .w{position:relative;min-height:min(78vh,700px);display:grid;align-content:end;justify-items:start;gap:20px}
+.hero h1{font-size:clamp(42px,6.2vw,88px);letter-spacing:-.06em;line-height:.95;max-width:7ch}
+.hero p{font-size:20px;max-width:34ch;margin:0}
+nav{position:sticky;top:0;z-index:3;background:var(--dark);display:flex;gap:22px;overflow-x:auto;padding:14px 22px;border-bottom:1px solid var(--line)}
+nav a{flex:none;text-decoration:none;font-weight:600;font-size:15px}nav a:hover{color:var(--on)}
+.steps{list-style:none;padding:0;margin:0;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:84px minmax(0,1fr);gap:20px;padding:22px 0;border-top:1px solid var(--line)}
+.steps li::before{content:counter(s);font:600 24px Unbounded,sans-serif;width:60px;height:60px;border-radius:50%;display:grid;place-content:center;background:var(--a);color:var(--dark)}
+.steps li:nth-child(even)::before{background:var(--b)}.steps p{margin:0}
+.pink{background:var(--b);color:var(--dark)}.up{background:var(--up)}
+.map{position:relative;border-radius:26px;overflow:hidden;line-height:0}.map img{width:100%;height:auto}
+.map button{position:absolute;transform:translate(-50%,-50%);width:38px;height:38px;padding:0;border-radius:50%;background:var(--on);color:var(--dark);border:3px solid var(--dark);font:600 15px Unbounded,sans-serif;line-height:1;transition:transform .2s}
+.map button:hover,.map button.on{transform:translate(-50%,-50%) scale(1.3);background:var(--ink);color:var(--dark);border-color:var(--dark)}
+.say{min-height:96px;padding:20px 0 0}.say p{margin:0}
+.demo{background:var(--dark);color:var(--ink);border-radius:26px;padding:22px;margin-top:26px}
+.demo canvas{width:100%;height:170px;display:block}
+.demo .r{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin-top:14px}.demo label{flex:1 1 200px}
+.demo output{font:600 17px Unbounded,sans-serif;color:var(--on)}
+input[type=range]{width:100%;accent-color:var(--on);height:30px;display:block}
+input[type=search]{font:inherit;color:inherit;background:var(--bg);border:1.5px solid var(--line);border-radius:99px;padding:13px 22px;width:min(100%,460px)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:34px 52px}
+.phase{display:grid;grid-template-columns:3fr 2fr 3fr;border-radius:22px;overflow:hidden;color:var(--dark);margin:26px 0;font-weight:600}
+.phase div{padding:20px;min-height:128px}.phase div:nth-child(1){background:var(--a)}.phase div:nth-child(2){background:linear-gradient(100deg,var(--a),var(--b))}.phase div:nth-child(3){background:var(--b)}.phase span{display:block;font-weight:400;font-size:15px;line-height:1.4}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:13px 14px 13px 0;border-bottom:1px solid var(--line);vertical-align:top}thead th{font:600 15px Unbounded,sans-serif}tbody th{font-weight:600}
+.sc{overflow-x:auto}.sc table{min-width:560px}
+.dl{columns:3 240px;column-gap:40px;list-style:none;padding:0;margin:22px 0 0}.dl li{break-inside:avoid;padding:8px 0;border-bottom:1px solid var(--line)}.dl small{display:block;color:var(--dim);font-size:14px}
+details{border-top:1px solid var(--line);padding:16px 0}summary{cursor:pointer;font-weight:600;font-size:18px}details p{margin:10px 0 0}
+kbd{font:600 15px Figtree,sans-serif;background:var(--up);border:1px solid var(--line);border-radius:8px;padding:2px 9px}
+code{background:var(--up);padding:2px 7px;border-radius:6px}
+footer{color:var(--dim);font-size:15px}
+@media(max-width:760px){.two{grid-template-columns:1fr}.phase{grid-template-columns:1fr}.phase div{min-height:0}.steps li{grid-template-columns:60px minmax(0,1fr)}.map button{width:26px;height:26px;font-size:11px;border-width:2px}.hero canvas{opacity:.35}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<section class="hero"><canvas id="t" aria-hidden="true"></canvas><div class="w"><h1>Comment ça marche</h1><p>De zéro à ton premier enchaînement calé, puis tout ce que Tunnel sait faire.</p><a class="btn full" href="./">Ouvrir Tunnel</a></div></section>
+<nav aria-label="Sommaire"><a href="#debut">Premier mix</a><a href="#table">La table</a><a href="#caler">Caler</a><a href="#mix">Mix parfait</a><a href="#musique">Musique</a><a href="#effets">Effets</a><a href="#platines">Platines</a><a href="#casque">Casque</a><a href="#clavier">Clavier</a><a href="#souci">Un souci</a></nav>
+
+<section id="debut"><div class="w"><h2>Ton premier mix</h2><ol class="steps">
+<li><div><h3>Ouvre Tunnel dans Chrome, sur ordinateur</h3><p>Branche ta platine si tu en as une, puis clique Allumer et accepte l'accès MIDI. Sans platine, tout se fait à la souris.</p></div></li>
+<li><div><h3>Glisse deux MP3 sur A et B</h3><p>Attrape les fichiers et dépose-les sur les grandes zones qui apparaissent en haut. L'appli lit leur tempo en quelques secondes.</p></div></li>
+<li><div><h3>Lance A</h3><p>C'est lui qu'on entend : sa moitié d'écran s'illumine. Le crossfader doit être à gauche.</p></div></li>
+<li><div><h3>Active Mix parfait</h3><p>L'appli choisit où sortir du premier morceau et où entrer dans le second, puis règle le tempo.</p></div></li>
+<li><div><h3>Clique Enchaîner</h3><p>Le mix part au début de la prochaine phrase musicale. Avec Mode Auto, la suite de la file s'enchaîne toute seule.</p></div></li>
+</ol></div></section>
+
+<section id="table" class="up"><div class="w"><h2>La table en un coup d'œil</h2><div class="map"><img src="aide/table.jpg" width="1440" height="1210" alt="L'écran de Tunnel : deux platines, le mixeur au centre, les ondes en haut et les sons en bas"><span id="pins"></span></div><div class="say" aria-live="polite"><h3 id="pt"></h3><p id="pd"></p></div></div></section>
+
+<section id="caler" class="pink"><div class="w"><h2>Caler, c'est superposer les temps</h2><p>Chaque trait est un temps. Quand les traits de A et de B tombent ensemble, on n'entend plus qu'un seul rythme. Essaie à la main, puis laisse l'appli le faire.</p>
+<div class="demo"><canvas id="c" role="img" aria-label="Les temps des deux morceaux défilent l'un sous l'autre"></canvas><div class="r"><label>Tempo de B<input type="range" id="dt" min="118" max="130" step=".1" value="127"></label><label>Décalage de B<input type="range" id="dd" min="0" max="100" value="38"></label><button id="dc">Caler</button></div><p style="margin:14px 0 0"><output id="do"></output></p></div>
+<div class="two" style="margin-top:36px"><div><h3>Le bouton Caler</h3><p>Il aligne d'un coup le tempo, les temps et les mesures de cette platine sur l'autre.</p></div><div><h3>Calage auto</h3><p>Il garde les deux platines ensemble en permanence. Lance la seconde quand tu veux, elle se place toute seule. Si tu touches le plateau, il te laisse la main.</p></div></div></div></section>
+
+<section id="mix"><div class="w"><h2>Le mix parfait</h2><p>Au chargement, l'appli écoute tout le MP3 : tempo, premier temps, phrases de 16 temps, fin de l'intro, début de l'outro et volume. Elle prépare ensuite le passage.</p>
+<div class="phase"><div>Le premier morceau<span>Il va jusqu'au début de son outro, sur un début de phrase.</span></div><div>Le croisement<span>16 à 64 temps. Les basses changent de morceau au milieu, jamais deux en même temps.</span></div><div>Le second morceau<span>Son intro finit quand le croisement se termine. Son tempo d'origine revient en douceur.</span></div></div>
+<div class="two"><div><h3>Avec ou sans effets</h3><p>« Effets activés » ajoute celui choisi dans le menu. « Effets coupés » laisse un mix propre. Le bouton « FX actif » de chaque voie coupe l'effet du potard Filtre.</p></div><div><h3>Ses limites</h3><p>Au-delà de 8 % d'écart de tempo, il fait un passage court avec un effet. Avec YouTube, le son n'est pas accessible : l'appli fait un fondu et rapproche les tempos si elle les connaît.</p></div></div></div></section>
+
+<section id="musique" class="up"><div class="w"><h2>D'où vient la musique</h2><div class="sc"><table><thead><tr><th></th><th>Tes fichiers MP3</th><th>YouTube</th><th>Deezer</th></tr></thead><tbody>
+<tr><th>Morceau entier</th><td>Oui</td><td>Oui, si la vidéo l'autorise</td><td>Non, extraits de 30 s</td></tr>
+<tr><th>Égaliseur, filtre, scratch</th><td>Oui</td><td>Non</td><td>Non</td></tr>
+<tr><th>Mix parfait et calage précis</th><td>Oui</td><td>Non, fondu simple</td><td>Non</td></tr>
+<tr><th>Écoute au casque</th><td>Oui</td><td>Par l'extrait Deezer</td><td>Oui</td></tr>
+<tr><th>Sert surtout à</th><td>Mixer</td><td>Faire tourner la soirée</td><td>Trouver des idées au bon tempo</td></tr></tbody></table></div>
+<p style="margin-top:22px">Une playlist YouTube s'ajoute en collant son lien, si elle est publique ou non répertoriée. Une playlist Deezer se relie avec son lien, si elle est publique.</p></div></section>
+
+<section id="effets"><div class="w"><h2>Les effets</h2><div class="two"><div><h3>Pendant un enchaînement</h3><p><b>Échange des basses, Filtre, Écho :</b> des passages longs et fluides.</p><p><b>Frein vinyle, Rembobinage, Roulement :</b> une fin nette, puis le nouveau morceau démarre.</p><p><b>Ping-pong, Montée et impact :</b> ils marchent aussi entre deux vidéos YouTube.</p></div><div><h3>Sur le potard Filtre</h3><p>Le menu sous les potards change son rôle : Filtre, Écho, Écho out, Réverb, Flanger ou Hachage. Au milieu, il ne fait rien.</p><p><b>L'astuce :</b> choisis Écho out, tourne à fond sur le morceau qui part, passe le crossfader de l'autre côté. Il s'éteint en répétitions.</p></div></div></div></section>
+
+<section id="platines" class="up"><div class="w"><h2>Ta platine se règle toute seule</h2><p>Branche-la en USB : si elle est dans la liste, ses boutons sont prêts. Tu peux en changer sans recharger la page, et tes modifications sont gardées pour chacune.</p><p><label for="ps">Cherche ton modèle</label></p><input type="search" id="ps" placeholder="DDJ-400, Starlight, Mixtrack" autocomplete="off"><ul class="dl" id="pl"></ul><p id="pn" style="margin-top:20px"></p>
+<div class="two" style="margin-top:20px"><div><h3>Elle n'est pas dans la liste</h3><p>Si elle parle MIDI, l'association s'ouvre : actionne chaque bouton demandé, et Passer pour ceux que tu n'as pas. C'est retenu pour la prochaine fois.</p></div><div><h3>Changer un bouton</h3><p>Clique « Modifier un bouton », touche-le sur la platine, puis choisis sa fonction dans la liste.</p></div></div></div></section>
+
+<section id="casque" class="pink"><div class="w"><h2>Écouter au casque avant tout le monde</h2><p>Il faut deux sorties son : une pour la salle, une pour toi.</p><div class="two"><div><h3>La salle</h3><p>C'est la sortie choisie dans les réglages Son de l'ordinateur. YouTube sort toujours là.</p></div><div><h3>Ton casque</h3><p>Clique « Trouver mon casque », puis choisis ta platine ou un casque Bluetooth. Ce choix est à refaire à chaque ouverture.</p></div></div><p style="margin-top:20px">Ensuite, « Casque » sous une voie te fait entendre ce morceau avant de l'envoyer. Ne branche pas la sono sur la sortie Master de la platine : on y entendrait aussi ta préécoute.</p></div></section>
+
+<section id="clavier"><div class="w"><h2>Au clavier</h2><div class="sc"><table><tbody><tr><th><kbd>S</kbd> et <kbd>L</kbd></th><td>Lecture ou pause sur A et B</td></tr><tr><th><kbd>←</kbd> <kbd>→</kbd></th><td>Crossfader</td></tr><tr><th><kbd>Entrée</kbd></th><td>Enchaîner</td></tr><tr><th><kbd>1</kbd> à <kbd>8</kbd></th><td>Sirène, klaxon et autres sons</td></tr><tr><th><kbd>Maj</kbd> + clic sur un repère</th><td>L'effacer</td></tr></tbody></table></div><p style="margin-top:20px">Pour n'avoir que les sons dans une petite fenêtre, ouvre <a href="./#sons" target="_blank" rel="noopener">Tunnel, sons seuls</a>.</p></div></section>
+
+<section id="souci" class="up"><div class="w"><h2>Un souci ?</h2>
+<details><summary>La platine n'est pas détectée</summary><p>Utilise Chrome, ferme les autres logiciels DJ, rebranche-la, puis recharge la page. Vérifie que l'accès MIDI est autorisé dans l'icône à gauche de l'adresse. Certaines platines ne parlent pas MIDI et ne marcheront pas.</p></details>
+<details><summary>Une vidéo YouTube est barrée</summary><p>Son propriétaire interdit la lecture hors de YouTube. Prends une autre version du titre. « Tester les vidéos » les repère à l'avance.</p></details>
+<details><summary>J'ai des pubs malgré YouTube Premium</summary><p>Connecte-toi à YouTube dans ce même Chrome, sans navigation privée, et autorise les cookies de youtube.com.</p></details>
+<details><summary>Le tempo affiché est faux</summary><p>Tape sur Tap en rythme, au moins quatre fois, pile sur les temps. Ta correction est gardée. Les vieux enregistrements joués sans métronome restent difficiles à caler.</p></details>
+<details><summary>Je n'entends rien au casque</summary><p>Monte le volume casque de la platine, rechoisis-la dans le menu Casque, puis lance un extrait. Sur une Hercules, essaie aussi le bouton Master à côté des boutons casque.</p></details>
+<details><summary>L'appli s'arrête ou saute</summary><p>Garde l'onglet visible et l'ordinateur branché. Ferme les onglets lourds.</p></details>
+</div></section>
+<footer><div class="w" style="padding-block:40px"><p>Les codes des platines viennent des réglages publiés par le projet libre Mixxx. Les réglages n'ont pas tous été essayés sur le vrai matériel.</p><p><a href="./">Ouvrir Tunnel</a></p></div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* la table annotée */
+const P=[[50,10.6,'Les ondes','Les deux morceaux défilent ensemble. Le trait jaune est l\'instant présent, les petits traits sont les temps.'],[9.9,32,'Le plateau','Attrape-le pour scratcher ou chercher un passage. Le bras avance avec le morceau.'],[3.5,48.3,'Lecture','Lance ou met en pause la platine. Jaune : elle joue.'],[37.8,48.3,'Tap et Caler','Tap corrige le tempo à la main. Caler aligne cette platine sur l\'autre.'],[21,53.5,'Les repères','Un clic mémorise l\'endroit, un autre y revient. Ils sont gardés pour la prochaine fois.'],[3.9,57.5,'Les boucles','Choisis une longueur, ou pose-la toi-même avec In puis Out. Début et Fin délimitent le morceau pour les enchaînements.'],[20.9,61.2,'Le tempo','Accélère ou ralentit. Un double-clic revient à zéro.'],[46,28.2,'Les potards','Gain, trois bandes d\'égaliseur et Filtre. Glisse vers le haut ou le bas, double-clic pour remettre au milieu.'],[46,46.2,'Le casque','Envoie cette voie dans ton casque, même si le public ne l\'entend pas.'],[50,57.5,'Le crossfader','À gauche on entend A, à droite B. La couleur des platines le suit.'],[50,64.3,'La transition','La durée du fondu, et l\'effet qui l\'accompagne.'],[50,72,'Enchaîner','Passe au morceau suivant avec ces réglages. Mode Auto, juste en dessous, continue toute la file.'],[50,84.2,'Les assistants','Mix parfait choisit le meilleur passage, Calage auto garde les platines ensemble, Effets active ou coupe les effets de transition.'],[80.8,2.6,'La sortie casque','Choisis ici où va ta préécoute.'],[47,94.9,'Les sons','Sirène, klaxon, impact. Un deuxième appui les arrête.']];
+const sh=i=>{const p=P[i];$('#pt').textContent=(i+1)+'. '+p[2];$('#pd').textContent=p[3];document.querySelectorAll('#pins button').forEach((b,k)=>{b.classList.toggle('on',k===i);b.setAttribute('aria-pressed',k===i)})};
+$('#pins').innerHTML=P.map((p,i)=>`<button style="left:${p[0]}%;top:${p[1]}%" aria-label="${p[2].replace(/"/g,'')}">${i+1}</button>`).join('');
+document.querySelectorAll('#pins button').forEach((b,i)=>{b.onclick=b.onfocus=b.onmouseenter=()=>sh(i)});sh(0);
+/* démonstration du calage */
+const c=$('#c'),x=c.getContext('2d'),A=124;let pa=0,pb=.38,last=0,tb=127;const dt=$('#dt'),dd=$('#dd');let goal=null;
+dd.oninput=()=>{pb=pa+dd.value/100;goal=null};dt.oninput=()=>{tb=+dt.value;goal=null};
+$('#dc').onclick=()=>{goal=1};
+function demo(n){const d=Math.min(.05,(n-last)/1000||0);last=n;const run=calm?0:d*.55;pa+=run*A/60;pb+=run*tb/60;
+  if(goal){tb+=(A-tb)*(calm?1:.12);dt.value=tb;let e=(pa-pb)%1;if(e>.5)e--;if(e<-.5)e++;pb+=e*(calm?1:.12);if(Math.abs(e)<.002&&Math.abs(tb-A)<.06){tb=A;dt.value=A;pb=pa;goal=null}}
+  let e=((pb-pa)%1+1)%1;if(document.activeElement!==dd)dd.value=e*100;const off=Math.min(e,1-e),T=tb-A;
+  $('#do').textContent=Math.abs(T)<.11&&off<.012?'Calé : les temps tombent ensemble':Math.abs(T)>=.11?`B va ${T>0?'trop vite':'trop lentement'} de ${Math.abs(T).toFixed(1).replace('.',',')} BPM`:'Même tempo, mais les temps sont décalés';
+  const r=devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;if(c.width!==Math.round(w*r)){c.width=Math.round(w*r);c.height=Math.round(h*r)}x.setTransform(r,0,0,r,0,0);x.clearRect(0,0,w,h);
+  [[pa,'#ff4f2e',A,0],[pb,'#ffb3d9',tb,1]].forEach(([p,col,b,k])=>{const y=h*(k?.75:.25),s=130*124/b;x.fillStyle=col;for(let i=Math.floor(p-w/2/s)-1;i<p+w/2/s+1;i++){const X=w/2+(i-p)*s;for(let q=0;q<22;q++){const H=(h*.2)*Math.exp(-q*.17);x.fillRect(X+q*4,y-H,2.6,H*2)}}x.font='600 15px Unbounded,sans-serif';x.fillStyle='#1c0a12e6';x.fillRect(0,y-14,126,28);x.fillStyle=col;x.fillText((k?'B  ':'A  ')+b.toFixed(1),8,y+5)});
+  x.fillStyle='#ffe45c';x.fillRect(w/2-1.5,0,3,h);if(!calm||goal)requestAnimationFrame(demo)}
+demo(0);if(calm)for(const e of[dt,dd,$('#dc')])e.addEventListener(e===$('#dc')?'click':'input',()=>demo(0));
+/* platines reconnues */
+const N=t=>t.toLowerCase().replace(/[^a-z0-9]/g,'');let L=[];
+const need=[['vol','volumes'],['xf','crossfader'],['low','égaliseur'],['jog','plateaux'],['pfl','casque']];
+function pl(){const q=N($('#ps').value),l=L.filter(x=>N(x.n).includes(q));$('#pl').innerHTML=l.map(x=>{const m=need.filter(([k])=>k==='xf'?!x.f.has('xf'):!x.f.has(k+'A')).map(a=>a[1]);return`<li>${x.n.replace(/&/g,'&amp;').replace(/</g,'&lt;')}${m.length?`<small>à associer toi-même : ${m.join(', ')}</small>`:''}</li>`}).join('');$('#pn').textContent=l.length?(q?'':L.length+' modèles reconnus.'):'Pas dans la liste. Branche-la quand même : tu pourras associer ses boutons.'}
+fetch('platines.json').then(r=>r.json()).then(j=>{L=j.map(x=>({n:x.n.replace(/ v0\.995/,''),f:new Set(Object.keys(x.m).map(k=>k.replace(/^-/,'')))}));L.push({n:'Hercules DJControl Inpulse 200',f:new Set(['volA','xf','lowA','jogA','pflA'])});L.sort((a,b)=>a.n.localeCompare(b.n));pl()}).catch(()=>$('#pn').textContent='La liste ne se charge pas, recharge la page.');$('#ps').oninput=pl;
+/* bouche du tunnel */
+const t=$('#t'),g=t.getContext('2d');let seen=true;new IntersectionObserver(e=>{seen=e[0].isIntersecting;if(seen&&!calm)requestAnimationFrame(draw)}).observe(t);
+function draw(n){const r=Math.min(2,devicePixelRatio||1),w=t.clientWidth,h=t.clientHeight;if(t.width!==Math.round(w*r)||t.height!==Math.round(h*r)){t.width=Math.round(w*r);t.height=Math.round(h*r)}g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);const R=Math.min(h*.42,w*.24),X=w<760?w*.72:w*.77,Y=h*.46,ph=(n||0)*.0004,b=Math.floor(ph),f=ph-b,C=['#1c0a12','#ffb3d9','#1c0a12','#ff4f2e'];g.save();g.beginPath();g.arc(X,Y,R,0,7);g.clip();
+  for(let i=0;i<18;i++){const q=R*.76**(i-f),z=1-Math.min(q,R)/R;g.fillStyle=C[(i+b)%4];g.beginPath();g.arc(X+R*.14*z,Y-R*.12*z,q,0,7);g.fill()}g.restore();if(seen&&!calm)requestAnimationFrame(draw)}
+if(calm){draw(0);addEventListener('resize',()=>draw(0))}
+}
+</script>
+</body>
+</html>
